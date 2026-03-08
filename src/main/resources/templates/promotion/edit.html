@@ -1,0 +1,314 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chỉnh sửa mã khuyến mãi</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .form-card {
+        background: white;
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-top: 30px;
+      }
+      .form-title {
+        color: #667eea;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 600;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-label {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .form-control,
+      .form-select {
+        border: 1px solid #ddd;
+        padding: 10px 12px;
+        border-radius: 6px;
+      }
+      .form-control:focus,
+      .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+      .section-divider {
+        border-top: 2px solid #eee;
+        margin: 30px 0;
+        padding-top: 20px;
+      }
+      .section-title {
+        color: #667eea;
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+      }
+      .usage-info {
+        background-color: #f0f7ff;
+        border-left: 4px solid #667eea;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-8 offset-md-2">
+          <div class="form-card">
+            <h2 class="form-title">
+              <i class="fas fa-edit"></i> Chỉnh sửa mã khuyến mãi
+            </h2>
+
+            <div
+              th:if="${error}"
+              class="alert alert-danger alert-dismissible fade show"
+              role="alert"
+            >
+              <i class="fas fa-exclamation-circle"></i>
+              <span th:text="${error}"></span>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+
+            <form
+              th:action="@{/promotions/admin/update/{id}(id=${promotion.id})}"
+              method="post"
+            >
+              <input
+                type="hidden"
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+              />
+              <!-- Thông tin cơ bản -->
+              <div class="section-title">Thông tin cơ bản</div>
+
+              <div class="form-group">
+                <label for="code" class="form-label"
+                  >Mã khuyến mãi <span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="code"
+                  name="code"
+                  th:value="${promotion.code}"
+                  placeholder="VD: SUMMER2024"
+                  required
+                />
+                <small class="text-muted"
+                  >Mã này sẽ được khách hàng sử dụng</small
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="description" class="form-label">Mô tả</label>
+                <textarea
+                  class="form-control"
+                  id="description"
+                  name="description"
+                  rows="3"
+                  placeholder="Mô tả chi tiết về mã khuyến mãi này..."
+                  th:text="${promotion.description}"
+                ></textarea>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <!-- Thông tin chiết khấu -->
+              <div class="section-title">Thông tin chiết khấu</div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="discountType" class="form-label"
+                      >Kiểu chiết khấu <span class="text-danger">*</span></label
+                    >
+                    <select
+                      class="form-select"
+                      id="discountType"
+                      name="discountType"
+                      required
+                    >
+                      <option value="">-- Chọn loại --</option>
+                      <option
+                        value="PERCENTAGE"
+                        th:selected="${promotion.discountType.toString() == 'PERCENTAGE'}"
+                      >
+                        Chiết khấu phần trăm (%)
+                      </option>
+                      <option
+                        value="FIXED_AMOUNT"
+                        th:selected="${promotion.discountType.toString() == 'FIXED_AMOUNT'}"
+                      >
+                        Chiết khấu cố định (₫)
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="discountValue" class="form-label"
+                      >Giá trị chiết khấu
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="discountValue"
+                      name="discountValue"
+                      th:value="${promotion.discountValue}"
+                      step="0.01"
+                      min="0"
+                      placeholder="0"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="minOrderAmount" class="form-label"
+                  >Giá trị đơn hàng tối thiểu</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="minOrderAmount"
+                  name="minOrderAmount"
+                  th:value="${promotion.minOrderAmount}"
+                  step="0.01"
+                  min="0"
+                  placeholder="0"
+                />
+                <small class="text-muted"
+                  >Đơn hàng phải có giá trị tối thiểu này mới có thể sử dụng
+                  mã</small
+                >
+              </div>
+
+              <div class="section-divider"></div>
+
+              <!-- Hạn chế sử dụng -->
+              <div class="section-title">Hạn chế sử dụng</div>
+
+              <div class="usage-info">
+                <strong>Thông tin sử dụng hiện tại:</strong><br />
+                <span
+                  th:text="'Đã sử dụng: ' + ${promotion.currentUses} + ' lần'"
+                ></span>
+                <span th:if="${promotion.maxUses}">
+                  / <span th:text="${promotion.maxUses}"></span> lần
+                </span>
+                <span th:if="${!promotion.maxUses}"> (không giới hạn) </span>
+              </div>
+
+              <div class="form-group">
+                <label for="maxUses" class="form-label"
+                  >Số lần sử dụng tối đa</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="maxUses"
+                  name="maxUses"
+                  th:value="${promotion.maxUses}"
+                  min="0"
+                  placeholder="Để trống nếu không giới hạn"
+                />
+                <small class="text-muted"
+                  >Để trống để cho phép sử dụng không giới hạn</small
+                >
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="startDate" class="form-label"
+                      >Ngày bắt đầu</label
+                    >
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="startDate"
+                      name="startDate"
+                      th:value="${promotion.startDate != null ? #dates.format(promotion.startDate, 'yyyy-MM-dd') : ''}"
+                    />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="endDate" class="form-label"
+                      >Ngày kết thúc</label
+                    >
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="endDate"
+                      name="endDate"
+                      th:value="${promotion.endDate != null ? #dates.format(promotion.endDate, 'yyyy-MM-dd') : ''}"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="isActive"
+                    name="isActive"
+                    value="true"
+                    th:checked="${promotion.isActive}"
+                  />
+                  <label class="form-check-label" for="isActive">
+                    Kích hoạt mã này
+                  </label>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <i class="fas fa-check"></i> Cập nhật
+                </button>
+                <a
+                  href="/promotions/admin/list"
+                  class="btn btn-secondary btn-lg"
+                >
+                  <i class="fas fa-times"></i> Hủy
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <th:block th:replace="~{layout::footer}"></th:block>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Promotions</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+  </head>
+  <body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    <div class="container mt-5">
+      <h2>Available Promotions</h2>
+      <a href="/promotions/admin/create" class="btn btn-primary mb-3"
+        >Add New Promotion</a
+      >
+
+      <div th:if="${#lists.isEmpty(promotions)}" class="alert alert-info">
+        <p>No active promotions available at the moment.</p>
+      </div>
+
+      <div class="row" th:if="${not #lists.isEmpty(promotions)}">
+        <div class="col-md-12">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Description</th>
+                <th>Discount Type</th>
+                <th>Discount Value</th>
+                <th>Min Order</th>
+                <th>Uses</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="promotion : ${promotions}">
+                <td th:text="${promotion.code}"></td>
+                <td th:text="${promotion.description}"></td>
+                <td th:text="${promotion.discountType}"></td>
+                <td th:text="${promotion.discountValue}"></td>
+                <td
+                  th:text="${#numbers.formatDecimal(promotion.minOrderAmount, 1, 2)}"
+                ></td>
+                <td
+                  th:text="${promotion.currentUses} + '/' + (${promotion.maxUses} ? ${promotion.maxUses} : 'Unlimited')"
+                ></td>
+                <td>
+                  <span
+                    th:if="${promotion.isActive}"
+                    class="badge badge-success"
+                    >Active</span
+                  >
+                  <span
+                    th:if="${!promotion.isActive}"
+                    class="badge badge-danger"
+                    >Inactive</span
+                  >
+                </td>
+                <td>
+                  <a
+                    th:href="@{/promotions/{id}(id=${promotion.id})}"
+                    class="btn btn-sm btn-info"
+                    >View</a
+                  >
+                  <a
+                    th:href="@{/promotions/admin/edit/{id}(id=${promotion.id})}"
+                    class="btn btn-sm btn-warning"
+                    >Edit</a
+                  >
+                  <form
+                    th:action="@{/promotions/admin/delete/{id}(id=${promotion.id})}"
+                    method="post"
+                    style="display: inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-danger"
+                      onclick="return confirm('Are you sure?');"
+                    >
+                      Delete
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <th:block th:replace="~{layout::footer}"></th:block>
+  </body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+  lang="en"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh sách sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+      .category-section {
+        margin-bottom: 60px;
+      }
+
+      .category-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #667eea;
+      }
+
+      .category-header h2 {
+        margin: 0;
+        color: #333;
+        font-weight: 700;
+      }
+
+      .category-icon {
+        font-size: 2.5rem;
+      }
+
+      .books-table {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .books-table table {
+        margin-bottom: 0;
+      }
+
+      .books-table tbody tr:hover {
+        background-color: #f8f9fa;
+      }
+
+      .book-image {
+        max-width: 60px;
+        max-height: 60px;
+        object-fit: cover;
+        border-radius: 5px;
+      }
+
+      .search-section {
+        margin-bottom: 40px;
+      }
+
+      .search-box {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .search-box input {
+        flex: 1;
+      }
+
+      .no-books {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    <div class="container">
+      <!-- Search Section -->
+      <div class="search-section">
+        <h1 style="color: #333; font-weight: 700; margin-bottom: 20px">
+          📚 Danh sách sách
+        </h1>
+        <div class="search-box">
+          <form class="d-flex w-100" th:action="@{/books/search}" method="get">
+            <input
+              class="form-control me-2"
+              type="search"
+              placeholder="Tìm kiếm sách..."
+              aria-label="Search"
+              name="keyword"
+            />
+            <button class="btn btn-outline-primary" type="submit">
+              🔍 Tìm
+            </button>
+          </form>
+          <a href="?api=true" class="btn btn-outline-info">📡 API View</a>
+        </div>
+      </div>
+
+      <!-- Books by Category -->
+      <th:block
+        th:if="${booksByCategory != null and booksByCategory.size() > 0}"
+      >
+        <th:block th:each="categoryEntry : ${booksByCategory}">
+          <th:block
+            th:with="categoryName=${categoryEntry.key}, categoryBooks=${categoryEntry.value}"
+          >
+            <div
+              class="category-section"
+              th:if="${categoryBooks != null and categoryBooks.size() > 0}"
+            >
+              <div class="category-header">
+                <span class="category-icon" th:switch="${categoryName}">
+                  <span th:case="'Programming'">💻</span>
+                  <span th:case="'Fiction'">📖</span>
+                  <span th:case="'Science'">🔬</span>
+                  <span th:case="*">📚</span>
+                </span>
+                <h2 th:text="${categoryName}"></h2>
+              </div>
+
+              <div class="books-table">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th style="width: 5%">ID</th>
+                      <th style="width: 8%">Hình ảnh</th>
+                      <th style="width: 20%">Tên sách</th>
+                      <th style="width: 15%">Tác giả</th>
+                      <th style="width: 10%">Giá</th>
+                      <th style="width: 12%">Danh mục</th>
+                      <th style="width: 30%">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="book : ${categoryBooks}">
+                      <td th:text="${book.id}"></td>
+                      <td>
+                        <img
+                          th:if="${book.imageUrl != null and book.imageUrl != ''}"
+                          th:src="${book.imageUrl}"
+                          alt="Product Image"
+                          class="book-image"
+                        />
+                        <span
+                          th:unless="${book.imageUrl != null and book.imageUrl != ''}"
+                          class="text-muted text-small"
+                          >Không có</span
+                        >
+                      </td>
+                      <td>
+                        <strong th:text="${book.title}"></strong>
+                      </td>
+                      <td th:text="${book.author}"></td>
+                      <td
+                        style="font-weight: 600; color: #667eea"
+                        th:text="${book.price} + ' đ'"
+                      ></td>
+                      <td>
+                        <span
+                          class="badge bg-secondary"
+                          th:text="${book.category.name}"
+                        ></span>
+                      </td>
+                      <td>
+                        <div style="display: flex; gap: 5px; flex-wrap: wrap">
+                          <a
+                            class="btn btn-sm btn-primary"
+                            sec:authorize="hasAuthority('ADMIN')"
+                            th:href="@{/books/edit/{id}(id=${book.id})}"
+                          >
+                            ✏️ Sửa
+                          </a>
+                          <a
+                            class="btn btn-sm btn-danger"
+                            sec:authorize="hasAuthority('ADMIN')"
+                            th:href="@{/books/delete/{id}(id=${book.id})}"
+                            onclick="
+                              return confirm(
+                                'Bạn có chắc chắn muốn xoá sách này không?',
+                              );
+                            "
+                          >
+                            🗑️ Xoá
+                          </a>
+                          <form
+                            th:action="@{/books/add-to-cart}"
+                            method="post"
+                            class="d-inline"
+                          >
+                            <input
+                              type="hidden"
+                              name="id"
+                              th:value="${book.id}"
+                            />
+                            <input
+                              type="hidden"
+                              name="name"
+                              th:value="${book.title}"
+                            />
+                            <input
+                              type="hidden"
+                              name="price"
+                              th:value="${book.price}"
+                            />
+                            <button
+                              type="submit"
+                              class="btn btn-sm btn-success"
+                              onclick="
+                                return confirm('Thêm sách này vào giỏ hàng?');
+                              "
+                            >
+                              🛒 Thêm giỏ
+                            </button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </th:block>
+        </th:block>
+      </th:block>
+
+      <!-- No books message -->
+      <div
+        class="no-books"
+        th:if="${booksByCategory == null or booksByCategory.size() == 0}"
+      >
+        <p style="font-size: 1.1rem">
+          📚 Chưa có sách nào. Vui lòng quay lại sau!
+        </p>
+      </div>
+
+      <!-- Add book button for admin -->
+      <div style="text-align: center; margin-top: 40px">
+        <a
+          href="/books/add"
+          sec:authorize="hasAuthority('ADMIN')"
+          class="btn btn-primary btn-lg"
+        >
+          ➕ Thêm sách mới
+        </a>
+      </div>
+    </div>
+
+    <script src="/js/book-api.js"></script>
+    <th:block th:replace="~{layout::footer}"></th:block>
+  </body>
+</html>
